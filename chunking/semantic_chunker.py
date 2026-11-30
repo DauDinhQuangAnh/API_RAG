@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import nltk
 import numpy as np
 import re
@@ -8,12 +9,17 @@ from .base_chunker import BaseChunker
 
 
 _TOKENIZERS_READY = False
+_USE_REGEX_SENTENCE_SPLIT = False
 
 
 def _ensure_tokenizers() -> None:
-    global _TOKENIZERS_READY
+    global _TOKENIZERS_READY, _USE_REGEX_SENTENCE_SPLIT
     if _TOKENIZERS_READY:
         return
+
+    nltk_dir = os.getenv("NLTK_DATA") or "/tmp/nltk_data"
+    if nltk_dir not in nltk.data.path:
+        nltk.data.path.insert(0, nltk_dir)
 
     for resource_path, package_name in (
         ("tokenizers/punkt", "punkt"),
@@ -22,7 +28,11 @@ def _ensure_tokenizers() -> None:
         try:
             nltk.data.find(resource_path)
         except LookupError:
-            nltk.download(package_name, quiet=True)
+            try:
+                os.makedirs(nltk_dir, exist_ok=True)
+                nltk.download(package_name, download_dir=nltk_dir, quiet=True)
+            except Exception:
+                _USE_REGEX_SENTENCE_SPLIT = True
 
     _TOKENIZERS_READY = True
 
@@ -50,7 +60,13 @@ class ProtonxSemanticChunker(BaseChunker):
         return self.model.encode(sentences)
 
     def split_text(self, text):
-        sentences = nltk.sent_tokenize(text)
+        if _USE_REGEX_SENTENCE_SPLIT:
+            sentences = re.split(r"(?<=[.!?])\s+|\n+", text or "")
+        else:
+            try:
+                sentences = nltk.sent_tokenize(text)
+            except LookupError:
+                sentences = re.split(r"(?<=[.!?])\s+|\n+", text or "")
         sentences = self._prepare_sentences(sentences)
         if not sentences:
             return []

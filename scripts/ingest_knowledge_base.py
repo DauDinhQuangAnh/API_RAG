@@ -26,8 +26,8 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--collection",
-        default="weavecarbon_compliance_kb",
-        help="Target Chroma collection name (default: weavecarbon_compliance_kb)",
+        default="weaveCarbon_1",
+        help="Target Chroma collection name (default: weaveCarbon_1)",
     )
     parser.add_argument(
         "--kb-dir",
@@ -119,7 +119,7 @@ def main() -> int:
                 requested_collection_name=args.collection,
                 chunking_profile=args.profile,
             )
-            print(f" [{idx}/{len(files)}] [OK] {rel_name} -> {resp.chunks_ingested} chunks ingested")
+            print(f" [{idx}/{len(files)}] [OK] {rel_name} -> {resp.chunks} chunks ingested")
             success_count += 1
         except Exception as exc:
             print(f" [{idx}/{len(files)}] [FAILED] {rel_name}: {exc}", file=sys.stderr)
