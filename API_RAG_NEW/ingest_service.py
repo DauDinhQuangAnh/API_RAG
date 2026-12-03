@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import hashlib
 import io
-import logging
 import os
 import re
 import unicodedata
@@ -50,7 +49,6 @@ from API_RAG_NEW._services_shared import (
     logger,
 )
 from API_RAG_NEW.collection_service import (
-    _collection_matches_runtime_metadata,
     _embedding_collection_metadata,
     _validate_collection_embedding_metadata,
 )

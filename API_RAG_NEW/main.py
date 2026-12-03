@@ -16,7 +16,6 @@ from API_RAG_NEW.schemas import (
     CollectionInfo,
     CollectionRecordsResponse,
     CollectionUpdateRequest,
-    DocumentInfo,
     CompanyRecommendationRequest,
     CompanyRecommendationResponse,
     DirectChatRequest,

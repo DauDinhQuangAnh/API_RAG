@@ -42,7 +42,7 @@ from API_RAG_NEW.config import (
 )
 from API_RAG_NEW.concurrency import concurrency_status_payload
 from API_RAG_NEW.rag_pipeline import clean_collection_name
-from API_RAG_NEW.schemas import CollectionInfo, CollectionRecordsResponse
+from API_RAG_NEW.schemas import CollectionInfo
 
 
 FINAL_ANSWER_FALLBACK_MESSAGE = (

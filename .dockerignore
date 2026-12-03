@@ -27,5 +27,4 @@ db
 artifacts
 uploads
 .embedding_model_state.json
-DATABASE_SCHEMA.sql
 README.MD
