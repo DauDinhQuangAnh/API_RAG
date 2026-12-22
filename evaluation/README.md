@@ -7,7 +7,7 @@ expected facts and explicit no-answer cases.
 Run the mandatory local gate from the repository root:
 
 ```bash
-python evaluation/runner.py --stores memory chroma --check
+python evaluation/runner.py --stores memory chroma --require-stores --check
 ```
 
 Run the full store comparison when PostgreSQL with the `vector` extension is
@@ -29,3 +29,18 @@ each report so baseline and final results cannot silently use different input.
 This corpus is a regression fixture, not legal advice and not a substitute for
 a reviewed production corpus. Expand it by adding documents and cases in a new
 versioned file; never rewrite historical results to point at changed content.
+
+## Isolated Linux check
+
+When a host cannot load the native Chroma library, run the same pinned dependencies in Docker
+from the repository root. This mounts only the evaluator, API source and evaluation requirements
+read-only. PostgreSQL runs on an internal network with ephemeral storage. Initial installation
+requires access to Docker Hub and PyPI.
+
+```sh
+docker compose -p weavecarbon-eval -f evaluation/compose.yml up --abort-on-container-exit --exit-code-from check
+docker compose -p weavecarbon-eval -f evaluation/compose.yml down
+```
+
+The check requires all three stores. The memory-only command for a quick test is
+`python -m evaluation.runner --stores memory --check`.

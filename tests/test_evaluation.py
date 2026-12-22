@@ -27,3 +27,12 @@ def test_versioned_dataset_passes_offline_quality_gate() -> None:
     assert_quality_gate(
         {"results": {"memory": {"hybrid": {"metrics": final.__dict__}}}}
     )
+
+
+def test_gate_requires_requested_stores_and_hybrid_metrics() -> None:
+    import pytest
+
+    with pytest.raises(AssertionError, match="chroma"):
+        assert_quality_gate({"results": {"memory": {}}, "skipped_stores": {"chroma": "unavailable"}})
+    with pytest.raises(AssertionError, match="hybrid"):
+        assert_quality_gate({"results": {"memory": {"vector": {}}}})

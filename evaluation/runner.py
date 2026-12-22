@@ -233,10 +233,12 @@ def run_benchmark(
 
 
 def assert_quality_gate(report: dict[str, Any]) -> None:
+    if report.get("skipped_stores") or not report["results"]:
+        raise AssertionError(f"Missing evaluation stores: {report.get('skipped_stores', {})}")
     for store_name, strategies in report["results"].items():
         final = strategies.get("hybrid", {}).get("metrics")
         if not final:
-            continue
+            raise AssertionError(f"{store_name}: --check requires the hybrid strategy")
         thresholds = {
             "recall_at_1": 0.8,
             "recall_at_3": 1.0,

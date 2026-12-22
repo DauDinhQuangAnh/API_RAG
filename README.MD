@@ -49,7 +49,7 @@ checks retrieval recall, citation integrity, grounded fact coverage, no-answer
 behavior and latency. It does not download an embedding model or call Gemini.
 
 ```bash
-python evaluation/runner.py --stores memory chroma --check
+python evaluation/runner.py --stores memory chroma --require-stores --check
 ```
 
 See `evaluation/README.md` for the isolated pgvector comparison used in CI.
