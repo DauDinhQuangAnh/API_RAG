@@ -88,6 +88,19 @@ def get_collection_records(
         offset=offset,
         include=["metadatas", "documents"],
     )
+    ids = payload.get("ids") or []
+    metadatas = payload.get("metadatas") or []
+    documents = payload.get("documents") or []
+    # Older Chroma collections stored text only in metadata["chunk"].
+    # Keep one string per ID even when the page mixes old and new records.
+    texts: list[str] = []
+    for index in range(len(ids)):
+        text = documents[index] if index < len(documents) else None
+        if text is None and index < len(metadatas):
+            metadata = metadatas[index]
+            if isinstance(metadata, dict):
+                text = metadata.get("chunk")
+        texts.append(text if isinstance(text, str) else "")
     return CollectionRecordsResponse(
         collection_name=logical_collection_name(
             runtime.provider,
@@ -97,9 +110,9 @@ def get_collection_records(
         count=collection.count(),
         limit=limit,
         offset=offset,
-        ids=payload.get("ids") or [],
-        metadatas=payload.get("metadatas") or [],
-        documents=payload.get("documents") or [],
+        ids=ids,
+        metadatas=metadatas,
+        documents=texts,
     )
 
 
